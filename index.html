@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal 6 SPM — Sistem Manajemen Standar Pelayanan Minimal Posyandu</title>
+
+    <!-- ===================================================================== -->
+    <!-- KONFIGURASI SUPABASE (TERPASANG LANGSUNG)                              -->
+    <!-- ===================================================================== -->
+    <meta name="supabase-url" content="https://fiendrckfznfifsotkkp.supabase.co" />
+    <meta name="supabase-anon-key" content="sb_publishable_MiuGcuhq9QYkuO7BT1rI_A_6_b0X2cd" />
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -14,6 +21,8 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- SheetJS (XLSX) untuk Ekspor Format Excel -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -140,6 +149,17 @@
         <!-- Panel Kanan: Form Login / Register Kader -->
         <div class="lg:w-7/12 flex items-center justify-center p-6 sm:p-12 bg-slate-50">
             <div class="w-full max-w-md bg-white rounded-3xl shadow-sm border border-slate-200/80 p-7 sm:p-9">
+                <!-- Pemberitahuan Ringkas Jika Anon Key Belum Diisi di Tag <meta> -->
+                <div id="supabase-key-notice" class="hidden mb-5 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                    <div>
+                        <span class="font-bold block">Konfigurasi Anon Public Key Diperlukan</span>
+                        <span class="text-[11px] leading-relaxed block mt-0.5">
+                            Buka berkas <code class="font-mono bg-amber-100 px-1 rounded">index.html</code> pada bagian <code class="font-mono bg-amber-100 px-1 rounded">&lt;head&gt;</code>, lalu isi tag <code class="font-mono bg-amber-100 px-1 rounded">&lt;meta name="supabase-anon-key"&gt;</code> dengan Anon Public Key proyek Supabase Anda.
+                        </span>
+                    </div>
+                </div>
+
                 <!-- Tab Switcher -->
                 <div class="grid grid-cols-2 p-1 bg-slate-100 rounded-2xl mb-6">
                     <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-white text-navy-900 shadow-xs transition">
@@ -232,6 +252,14 @@
                         Kirim Pendaftaran Kader
                     </button>
                 </form>
+
+                <!-- Footer Status Sistem -->
+                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                    <span class="inline-flex items-center gap-1.5">
+                        <span id="supabase-live-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span>Sistem Terhubung</span>
+                    </span>
+                </div>
             </div>
         </div>
     </div>
@@ -261,7 +289,7 @@
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
                             <span id="header-portal-title" class="font-bold text-slate-900 text-sm sm:text-base truncate">Portal Pelayanan 6 SPM</span>
-                            <span id="header-year-badge" class="hidden sm:inline-block px-2 py-0.5 text-[11px] font-bold bg-slate-100 text-slate-600 rounded-md">TA 2026</span>
+                            <span id="header-year-badge" class="hidden sm:inline-block px-2 py-0.5 text-[11px] font-bold bg-slate-100 text-slate-600 rounded-md">TA 2027</span>
                         </div>
                         <p id="header-agency-subtitle" class="text-xs text-slate-500 truncate">Desa Ciwareng</p>
                     </div>
@@ -779,10 +807,7 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Papan Pengumuman untuk Kader Lapangan</label>
                             <textarea id="set-announcement" rows="3" placeholder="Tulis instruksi atau jadwal prioritas pendataan..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-700"></textarea>
                         </div>
-                        <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                            <button type="button" onclick="resetDemoDatabase()" class="px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
-                                Reset Data Demo ke Awal
-                            </button>
+                        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
                             <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold shadow-sm transition">
                                 <i data-lucide="save" class="w-4 h-4"></i>
                                 <span>Simpan Pengaturan</span>
@@ -919,7 +944,7 @@
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                 <div>
                     <h3 class="text-base font-bold text-slate-900">Reset Kata Sandi Akun</h3>
-                    <p class="text-xs text-slate-500">Tetapkan password login baru untuk petugas atau kader.</p>
+                    <p class="text-xs text-slate-500">Kirim tautan pemulihan kata sandi atau tetapkan sandi baru via Edge Function.</p>
                 </div>
                 <button onclick="closeResetPasswordModal()" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -928,6 +953,7 @@
 
             <form onsubmit="handleResetPasswordSubmit(event)" class="space-y-4">
                 <input type="hidden" id="reset-pwd-user-id">
+                <input type="hidden" id="reset-pwd-user-email">
                 <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
                     <div class="flex items-center justify-between">
                         <span class="text-slate-400">Nama Akun:</span>
@@ -940,9 +966,9 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Sandi Baru *</label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Sandi Baru (Opsional jika pakai Edge Function)</label>
                     <div class="flex items-center gap-2">
-                        <input type="text" id="reset-pwd-new-value" required minlength="6" placeholder="Minimal 6 karakter" class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-700">
+                        <input type="text" id="reset-pwd-new-value" minlength="6" placeholder="Kosongkan untuk kirim email reset" class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-700">
                         <button type="button" onclick="generateReadablePassword()" title="Buat Sandi Otomatis" class="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition shrink-0">
                             <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
                             <span>Acak</span>
@@ -951,11 +977,14 @@
                             <i data-lucide="copy" class="w-4 h-4"></i>
                         </button>
                     </div>
+                    <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+                        Jika Edge Function <code class="font-mono bg-slate-100 px-1 rounded">admin-reset-password</code> belum terpasang, sistem otomatis mengirimkan email pemulihan kata sandi Supabase Auth ke email akun di atas.
+                    </p>
                 </div>
 
                 <div class="pt-2 flex items-center justify-end gap-2">
                     <button type="button" onclick="closeResetPasswordModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-sm">Simpan Password Baru</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-sm">Proses Reset Password</button>
                 </div>
             </form>
         </div>
@@ -980,52 +1009,46 @@
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- ===================================================================== -->
-    <!-- 4. JAVASCRIPT APPLICATION LOGIC (SUPABASE-LIKE SCHEMA & RBAC)         -->
+    <!-- 4. JAVASCRIPT APPLICATION LOGIC (SUPABASE AUTH, DB, STORAGE & RT)     -->
     <!-- ===================================================================== -->
     <script>
         /**
-         * SKEMA PENYIMPANAN LOKAL PERSISTEN (MIRIP SUPABASE TABLES)
+         * KONFIGURASI SUPABASE (DIBACA LANGSUNG DARI TAG <META> DI <HEAD>)
+         * Tanpa data dummy dan tanpa penyimpanan bisnis di localStorage.
          */
-        const DB_KEYS = {
-            USERS: 'users',
-            SUBMISSIONS: 'permohonan_spm',
-            LOGS: 'log_aktivitas',
-            SETTINGS: 'site_settings',
-            SESSION: 'spm6_active_session'
-        };
+        const DEFAULT_SUPABASE_URL = 'https://fiendrckfznfifsotkkp.supabase.co';
+        const ANON_KEY_PLACEHOLDER = 'MASUKKAN_ANON_PUBLIC_KEY_SUPABASE_ANDA_DI_SINI';
+        const STORAGE_BUCKET = 'spm-photos';
 
         const SPM_CATEGORIES = {
             "Pendidikan": {
                 icon: "graduation-cap",
                 color: "sky",
                 services: [
-                    "Beasiswa / Bantuan Siswa Miskin (PIP/KIP)",
-                    "Penanganan Anak Tidak Sekolah (ATS)",
-                    "Bantuan Seragam & Perlengkapan Sekolah",
-                    "Akses Pendidikan Anak Usia Dini (PAUD)",
-                    "Lainnya"
+                    "Bantuan Anak Tidak Sekolah (ATS) / Putus Sekolah",
+                    "Usulan Beasiswa Siswa Kurang Mampu (PIP/KIP)",
+                    "Pendataan Pendidikan Anak Usia Dini (PAUD)",
+                    "Pendidikan Kesetaraan Paket A, B, dan C"
                 ]
             },
             "Kesehatan": {
                 icon: "heart-pulse",
                 color: "rose",
                 services: [
-                    "Penerima Bantuan Iuran JKN / BPJS PBI",
-                    "Pelayanan Kesehatan Ibu Hamil & Bersalin",
                     "Penanganan Balita Stunting & Gizi Buruk",
+                    "Pelayanan Kesehatan Ibu Hamil, Bersalin & Nifas",
                     "Layanan Kesehatan Lansia & Disabilitas Terlantar",
-                    "Lainnya"
+                    "Usulan Jaminan Kesehatan Masyarakat (PBI-JK / BPJS)",
+                    "Penanganan Penyakit Menular (TBC / DBD / Malaria)"
                 ]
             },
             "Pekerjaan Umum & Penataan Ruang": {
                 icon: "hard-hat",
                 color: "amber",
                 services: [
-                    "Akses Air Minum Layak / Sambungan PDAM",
-                    "Sanitasi Layak / Pembangunan Jamban Sehat",
-                    "Perbaikan Drainase Lingkungan / Saluran Air",
-                    "Perbaikan Jalan Lingkungan / Gang Rusak",
-                    "Lainnya"
+                    "Penyediaan Akses Air Minum Bersih Layak",
+                    "Pengelolaan Air Limbah Domestik / Sanitasi & Jamban Sehat",
+                    "Perbaikan Drainase Lingkungan & Jalan Setapak"
                 ]
             },
             "Perumahan Rakyat": {
@@ -1033,19 +1056,17 @@
                 color: "indigo",
                 services: [
                     "Bantuan Stimulan Rumah Tidak Layak Huni (Rutilahu)",
-                    "Relokasi Rumah Terdampak Bencana",
-                    "Fasilitasi Penyediaan Rumah Layak Huni",
-                    "Lainnya"
+                    "Rehabilitasi Rumah Korban Bencana Alam",
+                    "Penataan Kawasan Permukiman Kumuh"
                 ]
             },
             "Trantibumlinmas": {
                 icon: "siren",
                 color: "orange",
                 services: [
-                    "Mitigasi & Penanganan Dampak Bencana Alam",
-                    "Layanan Penyelamatan & Evakuasi Korban Kebakaran",
-                    "Penanganan Gangguan Ketertiban Umum Lingkungan",
-                    "Lainnya"
+                    "Laporan Gangguan Ketenteraman & Ketertiban Umum",
+                    "Kesiapsiagaan & Mitigasi Bencana Lingkungan",
+                    "Pelayanan Penyelamatan & Evakuasi Korban Bencana/Kebakaran"
                 ]
             },
             "Sosial": {
@@ -1053,195 +1074,178 @@
                 color: "emerald",
                 services: [
                     "Usulan Masuk DTKS / Bantuan PKH & BPNT",
-                    "Rehabilitasi Sosial Penyandang Disabilitas",
-                    "Santunan Lansia Terlantar & Anak Yatim Piatu",
-                    "Bantuan Logistik Korban Bencana Sosial",
-                    "Lainnya"
+                    "Rehabilitasi Sosial Penyandang Disabilitas Terlantar",
+                    "Rehabilitasi Sosial Anak & Lanjut Usia Terlantar",
+                    "Perlindungan & Jaminan Sosial Korban Bencana"
                 ]
             }
         };
 
+        function getSupabaseConfig() {
+            const metaUrl = (document.querySelector('meta[name="supabase-url"]')?.getAttribute('content') || '').trim();
+            const metaKey = (document.querySelector('meta[name="supabase-anon-key"]')?.getAttribute('content') || '').trim();
+            const winCfg = window.__SUPABASE_CONFIG__ || {};
+
+            const url = metaUrl || (winCfg.url || '').trim() || DEFAULT_SUPABASE_URL;
+            const rawKey = metaKey || (winCfg.anonKey || '').trim();
+            const isValidKey = Boolean(rawKey && rawKey !== ANON_KEY_PLACEHOLDER);
+
+            return {
+                url,
+                anonKey: isValidKey ? rawKey : '',
+                isConfigured: Boolean(url && isValidKey)
+            };
+        }
+
+        let supabaseClient = null;
+        let pollingIntervalId = null;
+        let currentAuthUser = null;
+        let currentUserProfile = null;
+        let activeSectionName = '';
+        let cachedSettings = {
+            agency_name: 'Desa Ciwareng',
+            fiscal_year: '2027',
+            portal_title: 'Portal Pelayanan 6 SPM',
+            announcement: 'Kepada seluruh Kader Posyandu: Harap melengkapi NIK/KK 16 digit serta melampirkan foto bukti lapangan yang jelas untuk mempercepat proses verifikasi Admin.'
+        };
+        let cachedSubmissions = [];
+        let cachedProfiles = [];
+        let cachedLogs = [];
+
+        function updateSupabaseConfigNotice() {
+            const cfg = getSupabaseConfig();
+            const noticeEl = document.getElementById('supabase-key-notice');
+            const dotEl = document.getElementById('supabase-live-dot');
+
+            if (noticeEl) {
+                if (!cfg.isConfigured) {
+                    noticeEl.classList.remove('hidden');
+                } else {
+                    noticeEl.classList.add('hidden');
+                }
+            }
+            if (dotEl) {
+                dotEl.className = cfg.isConfigured
+                    ? 'w-2 h-2 rounded-full bg-emerald-500'
+                    : 'w-2 h-2 rounded-full bg-amber-500';
+            }
+        }
+
+        function initSupabaseClient() {
+            const cfg = getSupabaseConfig();
+            updateSupabaseConfigNotice();
+
+            if (!cfg.isConfigured || !window.supabase) {
+                supabaseClient = null;
+                return false;
+            }
+
+            supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
+                auth: {
+                    persistSession: true,
+                    autoRefreshToken: true,
+                    detectSessionInUrl: true,
+                    storage: window.sessionStorage
+                }
+            });
+            return true;
+        }
+
+        async function addAuditLog(actor, action) {
+            if (!supabaseClient) return;
+            try {
+                await supabaseClient.from('activity_logs').insert([{ actor, action }]);
+            } catch (err) {
+                console.warn('Gagal mencatat log:', err);
+            }
+        }
+
         /**
-         * INISIALISASI DATABASE LOKAL (SEED DATA REALISTIS)
+         * DATA FETCHING & SUPABASE REALTIME SUBSCRIPTIONS
          */
-        function initDatabase() {
-            if (!localStorage.getItem(DB_KEYS.SETTINGS)) {
-                localStorage.setItem(DB_KEYS.SETTINGS, JSON.stringify({
-                    agency_name: "Desa Ciwareng",
-                    fiscal_year: "2027",
-                    portal_title: "Portal Pelayanan 6 SPM",
-                    announcement: "Kepada seluruh Kader Posyandu & RT/RW: Harap melengkapi NIK/KK 16 digit serta melampirkan foto bukti lapangan yang jelas untuk mempercepat proses verifikasi Admin."
-                }));
-            }
-
-            if (!localStorage.getItem(DB_KEYS.USERS)) {
-                const defaultUsers = [
-                    {
-                        id: "usr-admin-01",
-                        name: "Sigma Maulana, S.Kom",
-                        no_hp: "089506045050",
-                        email: "admin@spm.go.id",
-                        password: "admin123",
-                        role: "admin",
-                        area: "Kantor Kelurahan",
-                        active: true,
-                        pending_approval: false
-                    },
-                    {
-                        id: "usr-kader-01",
-                        name: "Siti Aminah",
-                        no_hp: "081298765432",
-                        email: "siti.kader@spm.go.id",
-                        password: "kader123",
-                        role: "kader",
-                        area: "RW 02 - Posyandu Melati",
-                        active: true,
-                        pending_approval: false
-                    },
-                    {
-                        id: "usr-kader-02",
-                        name: "Hendra Wijaya",
-                        no_hp: "085711223344",
-                        email: "hendra.kader@spm.go.id",
-                        password: "kader123",
-                        role: "kader",
-                        area: "RW 04 - Posyandu Mawar",
-                        active: true,
-                        pending_approval: false
-                    },
-                    {
-                        id: "usr-kader-03",
-                        name: "Nurlaela Sari",
-                        no_hp: "082133445566",
-                        email: "nurlaela.kader@spm.go.id",
-                        password: "kader123",
-                        role: "kader",
-                        area: "RW 05 - Posyandu Anggrek",
-                        active: false,
-                        pending_approval: true
-                    }
-                ];
-                localStorage.setItem(DB_KEYS.USERS, JSON.stringify(defaultUsers));
-            }
-
-            if (!localStorage.getItem(DB_KEYS.SUBMISSIONS)) {
-                const sampleSubmissions = [
-                    {
-                        id: "SPM-2026-001",
-                        nama_pemohon: "Nenek Rohayah",
-                        nik: "3214014506520003",
-                        no_kk: "3214011205080019",
-                        alamat: "Kp. Babakan Sari No. 18",
-                        rt_rw: "RT 003 / RW 002",
-                        desa: "Kelurahan Sukamaju",
-                        no_hp: "081344556677",
-                        bidang_spm: "Perumahan Rakyat",
-                        jenis_layanan: "Bantuan Stimulan Rumah Tidak Layak Huni (Rutilahu)",
-                        urgensi: "Tinggi/Darurat",
-                        catatan_kader: "Atap rumah bocor parah dan dinding bilik lapuk, dihuni lansia sebatang kara.",
-                        foto_bukti: "",
-                        status: "Disetujui",
-                        catatan_admin: "Sudah disurvei lapangan, masuk prioritas Rutilahu tahap I.",
-                        kader_id: "usr-kader-01",
-                        kader_nama: "Siti Aminah",
-                        kader_hp: "081298765432",
-                        created_at: new Date(Date.now() - 86400000 * 3).toISOString()
-                    },
-                    {
-                        id: "SPM-2026-002",
-                        nama_pemohon: "Dedi Kurniawan",
-                        nik: "3214011508880001",
-                        no_kk: "3214012009150004",
-                        alamat: "Gg. Masjid Al-Ikhlas No. 5",
-                        rt_rw: "RT 001 / RW 004",
-                        desa: "Kelurahan Sukamaju",
-                        no_hp: "085266778899",
-                        bidang_spm: "Kesehatan",
-                        jenis_layanan: "Penanganan Balita Stunting & Gizi Buruk",
-                        urgensi: "Tinggi/Darurat",
-                        catatan_kader: "Anak usia 2 tahun berat badan di bawah garis merah Posyandu, membutuhkan PMT dan rujukan puskesmas.",
-                        foto_bukti: "",
-                        status: "Diproses",
-                        catatan_admin: "Diteruskan ke Puskesmas Kecamatan untuk jadwal PMT.",
-                        kader_id: "usr-kader-02",
-                        kader_nama: "Hendra Wijaya",
-                        kader_hp: "085711223344",
-                        created_at: new Date(Date.now() - 86400000 * 1).toISOString()
-                    },
-                    {
-                        id: "SPM-2026-003",
-                        nama_pemohon: "Sari Wulandari",
-                        nik: "3214015004950007",
-                        no_kk: "3214010311180012",
-                        alamat: "Perum Griya Asri Blok C4",
-                        rt_rw: "RT 004 / RW 002",
-                        desa: "Kelurahan Sukamaju",
-                        no_hp: "087811223344",
-                        bidang_spm: "Sosial",
-                        jenis_layanan: "Usulan Masuk DTKS / Bantuan PKH & BPNT",
-                        urgensi: "Sedang",
-                        catatan_kader: "Kepala keluarga baru mengalami PHK dan memiliki 2 anak usia sekolah.",
-                        foto_bukti: "",
-                        status: "Menunggu Verifikasi",
-                        catatan_admin: "",
-                        kader_id: "usr-kader-01",
-                        kader_nama: "Siti Aminah",
-                        kader_hp: "081298765432",
-                        created_at: new Date().toISOString()
-                    }
-                ];
-                localStorage.setItem(DB_KEYS.SUBMISSIONS, JSON.stringify(sampleSubmissions));
-            }
-
-            if (!localStorage.getItem(DB_KEYS.LOGS)) {
-                const defaultLogs = [
-                    {
-                        actor: "Budi Santoso, S.Sos (Admin)",
-                        action: "Menyetujui permohonan SPM-2026-001 a.n. Nenek Rohayah",
-                        time: "2 hari lalu"
-                    },
-                    {
-                        actor: "Nurlaela Sari (Calon Kader)",
-                        action: "Mendaftar akun Kader wilayah RW 05 (Menunggu aktivasi Admin)",
-                        time: "Kemarin"
-                    },
-                    {
-                        actor: "Siti Aminah (Kader)",
-                        action: "Menginput permohonan Sosial a.n. Sari Wulandari",
-                        time: "Hari ini"
-                    }
-                ];
-                localStorage.setItem(DB_KEYS.LOGS, JSON.stringify(defaultLogs));
+        async function fetchSiteSettings() {
+            if (!supabaseClient) return;
+            const { data } = await supabaseClient.from('site_settings').select('*').eq('id', 1).maybeSingle();
+            if (data) {
+                cachedSettings = data;
+                applyBrandingSettings();
             }
         }
 
-        function getDB(key) {
-            return JSON.parse(localStorage.getItem(key) || '[]');
+        async function fetchSubmissions() {
+            if (!supabaseClient || !currentUserProfile) return;
+            let query = supabaseClient
+                .from('permohonan_spm')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (currentUserProfile.role !== 'admin') {
+                query = query.eq('kader_id', currentUserProfile.id);
+            }
+
+            const { data, error } = await query;
+            if (!error && Array.isArray(data)) {
+                cachedSubmissions = data;
+                if (activeSectionName === 'kader-history') renderKaderHistory();
+                if (activeSectionName === 'admin-dashboard') renderAdminDashboard();
+                if (activeSectionName === 'admin-submissions') renderAdminSubmissions();
+            }
         }
 
-        function setDB(key, val) {
-            localStorage.setItem(key, JSON.stringify(val));
+        async function fetchProfiles() {
+            if (!supabaseClient || !currentUserProfile || currentUserProfile.role !== 'admin') return;
+            const { data, error } = await supabaseClient
+                .from('profiles')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (!error && Array.isArray(data)) {
+                cachedProfiles = data;
+                if (activeSectionName === 'admin-dashboard') renderAdminDashboard();
+                if (activeSectionName === 'admin-users') renderAdminUsers();
+            }
         }
 
-        function getSettings() {
-            return JSON.parse(localStorage.getItem(DB_KEYS.SETTINGS) || '{}');
+        async function fetchActivityLogs() {
+            if (!supabaseClient || !currentUserProfile || currentUserProfile.role !== 'admin') return;
+            const { data, error } = await supabaseClient
+                .from('activity_logs')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(40);
+
+            if (!error && Array.isArray(data)) {
+                cachedLogs = data;
+                if (activeSectionName === 'admin-dashboard') renderAdminDashboard();
+            }
         }
 
-        function getCurrentUser() {
-            const raw = sessionStorage.getItem(DB_KEYS.SESSION);
-            return raw ? JSON.parse(raw) : null;
+        function stopPolling() {
+            if (pollingIntervalId !== null) {
+                clearInterval(pollingIntervalId);
+                pollingIntervalId = null;
+            }
         }
 
-        function addAuditLog(actor, action) {
-            const logs = getDB(DB_KEYS.LOGS);
-            const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
-            logs.unshift({ actor, action, time: `Hari ini, ${nowStr}` });
-            if (logs.length > 40) logs.pop();
-            setDB(DB_KEYS.LOGS, logs);
+        function startPolling() {
+            stopPolling();
+            if (!supabaseClient || !currentUserProfile) return;
+
+            pollingIntervalId = setInterval(() => {
+                if (!supabaseClient || !currentUserProfile) {
+                    stopPolling();
+                    return;
+                }
+                fetchSubmissions();
+                if (currentUserProfile.role === 'admin') {
+                    fetchProfiles();
+                    fetchActivityLogs();
+                }
+            }, 15000);
         }
 
         /**
-         * AUTHENTICATION & SESSION HANDLERS
+         * AUTHENTICATION & SESSION HANDLERS (SUPABASE AUTH)
          */
         function switchAuthTab(tab) {
             const loginForm = document.getElementById('login-form');
@@ -1303,82 +1307,135 @@
             }
         }
 
-        function quickDemoLogin(email, password) {
-            document.getElementById('login-email').value = email;
-            document.getElementById('login-password').value = password;
-            attemptLogin(email, password);
-        }
-
-        function handleLogin(e) {
+        async function handleLogin(e) {
             e.preventDefault();
+            if (!supabaseClient) {
+                showToast('Anon Public Key Supabase belum dipasang di tag <meta> index.html.', 'error');
+                return;
+            }
             const email = document.getElementById('login-email').value.trim().toLowerCase();
             const password = document.getElementById('login-password').value;
-            attemptLogin(email, password);
+
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) {
+                showToast(error.message || 'Email atau kata sandi tidak sesuai.', 'error');
+                return;
+            }
+
+            await loadSessionAndWorkspace(data.user, true);
         }
 
-        function attemptLogin(email, password) {
-            const users = getDB(DB_KEYS.USERS);
-            const user = users.find(u => u.email.toLowerCase() === email && u.password === password);
+        async function loadSessionAndWorkspace(authUser, showWelcome = false) {
+            if (!supabaseClient || !authUser) return;
 
-            if (!user) {
-                showToast('Email atau kata sandi tidak sesuai.', 'error');
-                return;
-            }
-            if (!user.active) {
-                const roleLabel = user.role === 'admin' ? 'Admin' : 'Kader';
-                if (user.pending_approval) {
-                    showToast(`Akun ${roleLabel} Anda masih menunggu persetujuan/aktivasi dari Admin.`, 'error');
-                } else {
-                    showToast(`Akun ${roleLabel} Anda sedang dinonaktifkan oleh Admin. Hubungi pengelola.`, 'error');
-                }
+            const { data: profile, error } = await supabaseClient
+                .from('profiles')
+                .select('*')
+                .eq('id', authUser.id)
+                .maybeSingle();
+
+            if (error) {
+                await supabaseClient.auth.signOut();
+                showToast(`Gagal memuat profil: ${error.message}`, 'error');
                 return;
             }
 
-            sessionStorage.setItem(DB_KEYS.SESSION, JSON.stringify(user));
-            showToast(`Selamat datang, ${user.name}!`, 'success');
+            if (!profile) {
+                await supabaseClient.auth.signOut();
+                showToast('Profil pengguna tidak ditemukan di database (data kosong). Pastikan baris profil tersedia.', 'error');
+                return;
+            }
+
+            if (!profile.is_active) {
+                await supabaseClient.auth.signOut();
+                const roleLabel = profile.role === 'admin' ? 'Admin' : 'Kader';
+                showToast(`Akun ${roleLabel} Anda berstatus Nonaktif / Menunggu Aktivasi dari Admin.`, 'error');
+                return;
+            }
+
+            currentAuthUser = authUser;
+            currentUserProfile = profile;
+
+            await fetchSiteSettings();
+            await fetchSubmissions();
+            if (profile.role === 'admin') {
+                await Promise.all([fetchProfiles(), fetchActivityLogs()]);
+            }
+            startPolling();
+
+            if (showWelcome) {
+                showToast(`Selamat datang, ${profile.full_name}!`, 'success');
+            }
             renderAppWorkspace();
         }
 
-        function handleRegisterUser(e) {
+        async function handleRegisterUser(e) {
             e.preventDefault();
-            const role = document.querySelector('input[name="reg-role"]:checked')?.value || 'kader';
-            const name = document.getElementById('reg-name').value.trim();
-            const no_hp = document.getElementById('reg-hp').value.trim();
-            const area = document.getElementById('reg-area').value.trim();
-            const email = document.getElementById('reg-email').value.trim().toLowerCase();
-            const password = document.getElementById('reg-password').value;
-
-            const users = getDB(DB_KEYS.USERS);
-            if (users.some(u => u.email.toLowerCase() === email)) {
-                showToast('Email sudah terdaftar. Silakan masuk atau gunakan email lain.', 'error');
+            if (!supabaseClient) {
+                showToast('Anon Public Key Supabase belum dipasang di tag <meta> index.html.', 'error');
                 return;
             }
 
-            const roleLabel = role === 'admin' ? 'Admin' : 'Kader';
-            const newUser = {
-                id: `usr-${role}-${Date.now()}`,
-                name,
-                no_hp,
+            const role = document.querySelector('input[name="reg-role"]:checked')?.value || 'kader';
+            const full_name = document.getElementById('reg-name').value.trim();
+            const phone = document.getElementById('reg-hp').value.trim();
+            const wilayah_atau_jabatan = document.getElementById('reg-area').value.trim();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const password = document.getElementById('reg-password').value;
+
+            const { data, error } = await supabaseClient.auth.signUp({
                 email,
                 password,
-                role,
-                area,
-                active: false,
-                pending_approval: true
-            };
+                options: {
+                    data: {
+                        full_name,
+                        phone,
+                        role,
+                        wilayah_atau_jabatan
+                    }
+                }
+            });
 
-            users.push(newUser);
-            setDB(DB_KEYS.USERS, users);
-            addAuditLog(`${name} (Calon ${roleLabel})`, `Mengajukan pendaftaran akun ${roleLabel} (${area}) — Menunggu aktivasi Admin`);
+            if (error) {
+                showToast(error.message || 'Gagal mendaftarkan akun baru.', 'error');
+                return;
+            }
+
+            if (data?.user) {
+                await supabaseClient.from('profiles').upsert([{
+                    id: data.user.id,
+                    email,
+                    full_name,
+                    phone,
+                    role,
+                    wilayah_atau_jabatan,
+                    is_active: false
+                }]);
+
+                const roleLabel = role === 'admin' ? 'Admin' : 'Kader';
+                await addAuditLog(`${full_name} (Calon ${roleLabel})`, `Mengajukan pendaftaran akun ${roleLabel} (${wilayah_atau_jabatan}) — Menunggu aktivasi Admin`);
+                await supabaseClient.auth.signOut();
+            }
+
+            const roleLabel = role === 'admin' ? 'Admin' : 'Kader';
             e.target.reset();
             handleRegRoleChange('kader');
             switchAuthTab('login');
             document.getElementById('login-email').value = email;
-            showToast(`Pendaftaran akun ${roleLabel} berhasil diajukan! Silakan tunggu aktivasi dari Admin sebelum masuk.`, 'info');
+            showToast(`Pendaftaran akun ${roleLabel} berhasil dikirim! Silakan tunggu persetujuan/aktivasi dari Admin.`, 'info');
         }
 
-        function handleLogout() {
-            sessionStorage.removeItem(DB_KEYS.SESSION);
+        async function handleLogout() {
+            stopPolling();
+            if (supabaseClient) {
+                await supabaseClient.auth.signOut();
+            }
+            currentAuthUser = null;
+            currentUserProfile = null;
+            cachedSubmissions = [];
+            cachedProfiles = [];
+            cachedLogs = [];
+
             document.getElementById('app-view').classList.add('hidden');
             document.getElementById('auth-view').classList.remove('hidden');
             applyBrandingSettings();
@@ -1389,16 +1446,16 @@
          * WORKSPACE & ROLE-BASED ACCESS CONTROL (RBAC)
          */
         function applyBrandingSettings() {
-            const settings = getSettings();
+            const settings = cachedSettings;
             document.getElementById('auth-portal-title').textContent = settings.portal_title || 'Portal Pelayanan 6 SPM';
-            document.getElementById('auth-agency-label').textContent = `${settings.agency_name || 'Kelurahan'} • ${settings.fiscal_year || '2026'}`;
+            document.getElementById('auth-agency-label').textContent = `${settings.agency_name || 'Desa Ciwareng'} • ${settings.fiscal_year || '2027'}`;
             document.getElementById('header-portal-title').textContent = settings.portal_title || 'Portal Pelayanan 6 SPM';
-            document.getElementById('header-agency-subtitle').textContent = settings.agency_name || 'Kelurahan Sukamaju';
-            document.getElementById('header-year-badge').textContent = settings.fiscal_year || 'TA 2026';
+            document.getElementById('header-agency-subtitle').textContent = settings.agency_name || 'Desa Ciwareng';
+            document.getElementById('header-year-badge').textContent = settings.fiscal_year || 'TA 2027';
         }
 
         function renderAppWorkspace() {
-            const user = getCurrentUser();
+            const user = currentUserProfile;
             if (!user) {
                 document.getElementById('auth-view').classList.remove('hidden');
                 document.getElementById('app-view').classList.add('hidden');
@@ -1410,7 +1467,7 @@
             document.getElementById('app-view').classList.remove('hidden');
             applyBrandingSettings();
 
-            document.getElementById('user-display-name').textContent = user.name;
+            document.getElementById('user-display-name').textContent = user.full_name;
             const roleBadge = document.getElementById('user-role-badge');
             const roleIcon = document.getElementById('header-role-icon');
 
@@ -1430,7 +1487,7 @@
                 roleBadge.textContent = 'KADER POSYANDU';
                 roleBadge.className = 'px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-md bg-emerald-100 text-emerald-900';
                 roleIcon.className = 'w-11 h-11 rounded-2xl bg-white border-2 border-emerald-600 p-0.5 flex items-center justify-center shrink-0 shadow-xs';
-                document.getElementById('user-display-sub').textContent = `${user.area} • ${user.no_hp || '-'}`;
+                document.getElementById('user-display-sub').textContent = `${user.wilayah_atau_jabatan} • ${user.phone || '-'}`;
 
                 ['kader-input', 'kader-history'].forEach(nav => {
                     document.querySelector(`[data-nav="${nav}"]`).classList.remove('hidden');
@@ -1442,7 +1499,7 @@
         }
 
         function switchSection(sectionName) {
-            const user = getCurrentUser();
+            const user = currentUserProfile;
             if (!user) return;
 
             if (user.role === 'admin' && sectionName.startsWith('kader-')) {
@@ -1454,6 +1511,7 @@
                 return;
             }
 
+            activeSectionName = sectionName;
             document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
             const target = document.getElementById(`section-${sectionName}`);
             if (target) target.classList.remove('hidden');
@@ -1479,9 +1537,10 @@
         }
 
         /**
-         * KADER WORKFLOW & PHOTO COMPRESSION
+         * KADER WORKFLOW & SUPABASE STORAGE PHOTO UPLOAD
          */
-        let currentUploadedPhotoBase64 = "";
+        let currentCompressedPhotoBlob = null;
+        let currentPhotoPreviewDataUrl = "";
 
         function triggerPhotoInput(useCamera) {
             const input = document.getElementById('inp-foto');
@@ -1511,7 +1570,7 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const MAX_DIM = 900;
+                    const MAX_DIM = 1024;
                     let width = img.width;
                     let height = img.height;
 
@@ -1528,13 +1587,15 @@
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, width, height);
 
-                    currentUploadedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.72);
-                    const approxKB = Math.round((currentUploadedPhotoBase64.length * 3) / 4 / 1024);
-
-                    document.getElementById('photo-preview-img').src = currentUploadedPhotoBase64;
-                    document.getElementById('photo-size-info').textContent = `Terkompresi (${width}x${height}px • ~${approxKB} KB)`;
-                    document.getElementById('photo-upload-placeholder').classList.add('hidden');
-                    document.getElementById('photo-preview-wrapper').classList.remove('hidden');
+                    currentPhotoPreviewDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                    canvas.toBlob((blob) => {
+                        currentCompressedPhotoBlob = blob;
+                        const approxKB = blob ? Math.round(blob.size / 1024) : 0;
+                        document.getElementById('photo-preview-img').src = currentPhotoPreviewDataUrl;
+                        document.getElementById('photo-size-info').textContent = `Terkompresi (${width}x${height}px • ~${approxKB} KB)`;
+                        document.getElementById('photo-upload-placeholder').classList.add('hidden');
+                        document.getElementById('photo-preview-wrapper').classList.remove('hidden');
+                    }, 'image/jpeg', 0.78);
                 };
                 img.src = e.target.result;
             };
@@ -1542,7 +1603,8 @@
         }
 
         function removeUploadedPhoto() {
-            currentUploadedPhotoBase64 = "";
+            currentCompressedPhotoBlob = null;
+            currentPhotoPreviewDataUrl = "";
             document.getElementById('inp-foto').value = "";
             document.getElementById('photo-preview-img').src = "";
             document.getElementById('photo-preview-wrapper').classList.add('hidden');
@@ -1550,11 +1612,11 @@
         }
 
         function loadKaderInputView() {
-            const settings = getSettings();
-            const user = getCurrentUser();
+            const settings = cachedSettings;
+            const user = currentUserProfile;
             document.getElementById('kader-announcement-text').textContent = settings.announcement || 'Selamat bertugas mendata masyarakat.';
             if (user) {
-                document.getElementById('form-kader-identity').textContent = `${user.name} (${user.area})`;
+                document.getElementById('form-kader-identity').textContent = `${user.full_name} (${user.wilayah_atau_jabatan})`;
             }
             const desaInput = document.getElementById('inp-desa');
             if (!desaInput.value && settings.agency_name) {
@@ -1589,17 +1651,34 @@
             }, 10);
         }
 
-        function handleKaderSubmit(e) {
+        async function handleKaderSubmit(e) {
             e.preventDefault();
-            const user = getCurrentUser();
-            if (!user || user.role !== 'kader') return;
+            const user = currentUserProfile;
+            if (!user || user.role !== 'kader' || !supabaseClient) return;
 
-            const submissions = getDB(DB_KEYS.SUBMISSIONS);
-            const nextNum = submissions.length + 1;
-            const newId = `SPM-${new Date().getFullYear()}-${String(nextNum).padStart(3, '0')}`;
+            const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+            const kodeRegistrasi = `SPM-${new Date().getFullYear()}-${randomSuffix}`;
 
-            const record = {
-                id: newId,
+            let photoPath = null;
+            let photoUrl = null;
+
+            if (currentCompressedPhotoBlob) {
+                const fileName = `${user.id}/${kodeRegistrasi}_${Date.now()}.jpg`;
+                const { error: uploadError } = await supabaseClient.storage
+                    .from(STORAGE_BUCKET)
+                    .upload(fileName, currentCompressedPhotoBlob, { contentType: 'image/jpeg', upsert: false });
+
+                if (uploadError) {
+                    showToast(`Gagal mengunggah foto ke Storage: ${uploadError.message}`, 'error');
+                    return;
+                }
+                photoPath = fileName;
+                const { data: pubData } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(fileName);
+                photoUrl = pubData?.publicUrl || null;
+            }
+
+            const payload = {
+                kode_registrasi: kodeRegistrasi,
                 nama_pemohon: document.getElementById('inp-nama').value.trim(),
                 nik: document.getElementById('inp-nik').value.trim(),
                 no_kk: document.getElementById('inp-kk').value.trim(),
@@ -1611,34 +1690,31 @@
                 jenis_layanan: document.getElementById('inp-layanan').value,
                 urgensi: document.getElementById('inp-urgensi').value,
                 catatan_kader: document.getElementById('inp-catatan').value.trim(),
-                foto_bukti: currentUploadedPhotoBase64 || "",
-                status: "Menunggu Verifikasi",
-                catatan_admin: "",
+                photo_path: photoPath,
+                photo_url: photoUrl,
+                status: 'Menunggu Verifikasi',
+                catatan_admin: '',
                 kader_id: user.id,
-                kader_nama: user.name,
-                kader_hp: user.no_hp || "-",
-                created_at: new Date().toISOString()
+                kader_nama: user.full_name,
+                kader_hp: user.phone || '-'
             };
 
-            try {
-                submissions.unshift(record);
-                setDB(DB_KEYS.SUBMISSIONS, submissions);
-            } catch (err) {
-                showToast('Penyimpanan penuh. Coba unggah foto berukuran lebih kecil.', 'error');
+            const { error } = await supabaseClient.from('permohonan_spm').insert([payload]);
+            if (error) {
+                showToast(`Gagal menyimpan permohonan: ${error.message}`, 'error');
                 return;
             }
 
-            addAuditLog(`${user.name} (Kader)`, `Menginput permohonan ${record.bidang_spm} a.n. ${record.nama_pemohon}${record.foto_bukti ? ' (+ foto)' : ''}`);
+            await addAuditLog(`${user.full_name} (Kader)`, `Menginput permohonan ${payload.bidang_spm} a.n. ${payload.nama_pemohon}${photoUrl ? ' (+ foto)' : ''}`);
             e.target.reset();
             resetLayananSelect();
-            showToast(`Data pemohon ${record.nama_pemohon} berhasil dikirim!`, 'success');
+            await fetchSubmissions();
+            showToast(`Data pemohon ${payload.nama_pemohon} (${kodeRegistrasi}) berhasil dikirim!`, 'success');
             switchSection('kader-history');
         }
 
         function renderKaderHistory() {
-            const user = getCurrentUser();
-            const all = getDB(DB_KEYS.SUBMISSIONS);
-            const myData = all.filter(item => item.kader_id === user.id);
+            const myData = cachedSubmissions;
 
             document.getElementById('kader-stat-total').textContent = myData.length;
             document.getElementById('kader-stat-process').textContent = myData.filter(d => d.status === 'Menunggu Verifikasi' || d.status === 'Diproses').length;
@@ -1669,34 +1745,34 @@
                         <div>
                             <div class="flex items-start justify-between gap-2 mb-3">
                                 <div class="flex items-center gap-1.5">
-                                    <span class="text-xs font-mono font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">${item.id}</span>
-                                    ${item.foto_bukti ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2 py-1 rounded-lg border border-emerald-200"><i data-lucide="image" class="w-3 h-3"></i>Foto</span>` : ''}
+                                    <span class="text-xs font-mono font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">${item.kode_registrasi}</span>
+                                    ${item.photo_url ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2 py-1 rounded-lg border border-emerald-200"><i data-lucide="image" class="w-3 h-3"></i>Foto</span>` : ''}
                                 </div>
                                 ${statusBadge}
                             </div>
                             <div class="flex items-start justify-between gap-3">
                                 <div>
-                                    <h4 class="font-bold text-slate-900 text-base">${item.nama_pemohon}</h4>
-                                    <p class="text-xs text-slate-500 font-mono mt-0.5">NIK: ${item.nik} • ${item.rt_rw}</p>
+                                    <h4 class="font-bold text-slate-900 text-base">${escapeHtml(item.nama_pemohon)}</h4>
+                                    <p class="text-xs text-slate-500 font-mono mt-0.5">NIK: ${escapeHtml(item.nik)} • ${escapeHtml(item.rt_rw)}</p>
                                 </div>
-                                ${item.foto_bukti ? `
-                                    <img src="${item.foto_bukti}" onclick="openKaderDetailModal('${item.id}')" alt="Foto Bukti" class="w-14 h-14 rounded-xl object-cover border border-slate-200 cursor-pointer hover:opacity-90 shrink-0">
+                                ${item.photo_url ? `
+                                    <img src="${item.photo_url}" onclick="openKaderDetailModal('${item.id}')" alt="Foto Bukti" class="w-14 h-14 rounded-xl object-cover border border-slate-200 cursor-pointer hover:opacity-90 shrink-0">
                                 ` : ''}
                             </div>
                             
                             <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-navy-800">${item.bidang_spm}</span>
+                                    <span class="text-xs font-bold text-navy-800">${escapeHtml(item.bidang_spm)}</span>
                                     ${urgensiBadge}
                                 </div>
-                                <div class="text-xs text-slate-700 font-medium">${item.jenis_layanan}</div>
+                                <div class="text-xs text-slate-700 font-medium">${escapeHtml(item.jenis_layanan)}</div>
                             </div>
 
-                            <p class="text-xs text-slate-600 mt-3 line-clamp-2">"${item.catatan_kader}"</p>
+                            <p class="text-xs text-slate-600 mt-3 line-clamp-2">"${escapeHtml(item.catatan_kader)}"</p>
 
                             ${item.catatan_admin ? `
                                 <div class="mt-3 p-2.5 rounded-xl bg-blue-50/80 border border-blue-100 text-xs text-blue-900">
-                                    <span class="font-bold">Catatan Admin:</span> ${item.catatan_admin}
+                                    <span class="font-bold">Catatan Admin:</span> ${escapeHtml(item.catatan_admin)}
                                 </div>
                             ` : ''}
                         </div>
@@ -1715,9 +1791,8 @@
         }
 
         function openKaderDetailModal(id) {
-            const submissions = getDB(DB_KEYS.SUBMISSIONS);
-            const item = submissions.find(s => s.id === id);
-            const settings = getSettings();
+            const item = cachedSubmissions.find(s => s.id === id);
+            const settings = cachedSettings;
             if (!item) return;
 
             const createdDate = new Date(item.created_at).toLocaleDateString('id-ID', {
@@ -1740,13 +1815,13 @@
                             <path d="M 65 144 C 73 136, 85 140, 100 156 C 115 140, 127 136, 135 144 C 125 159, 109 175, 100 175 C 91 175, 75 159, 65 144 Z" fill="#7BC843"/>
                         </svg>
                         <div>
-                            <div class="font-extrabold text-sm text-slate-900 uppercase">${settings.portal_title || 'Portal Pelayanan 6 SPM'}</div>
-                            <div class="text-[11px] text-slate-600">${settings.agency_name || 'Kelurahan Sukamaju'} • ${settings.fiscal_year || 'TA 2026'}</div>
+                            <div class="font-extrabold text-sm text-slate-900 uppercase">${escapeHtml(settings.portal_title || 'Portal Pelayanan 6 SPM')}</div>
+                            <div class="text-[11px] text-slate-600">${escapeHtml(settings.agency_name || 'Desa Ciwareng')} • ${escapeHtml(settings.fiscal_year || 'TA 2027')}</div>
                         </div>
                     </div>
                     <div class="text-right">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Bukti Pengajuan</span>
-                        <span class="font-mono font-extrabold text-xs text-slate-900">${item.id}</span>
+                        <span class="font-mono font-extrabold text-xs text-slate-900">${escapeHtml(item.kode_registrasi)}</span>
                     </div>
                 </div>
 
@@ -1761,42 +1836,42 @@
                     </div>
                     <div>
                         <span class="text-[11px] text-slate-400 block">Nama Pemohon</span>
-                        <span class="font-bold text-slate-900">${item.nama_pemohon}</span>
+                        <span class="font-bold text-slate-900">${escapeHtml(item.nama_pemohon)}</span>
                     </div>
                     <div>
                         <span class="text-[11px] text-slate-400 block">NIK / No. KK</span>
-                        <span class="font-mono text-xs text-slate-800">${item.nik} / ${item.no_kk}</span>
+                        <span class="font-mono text-xs text-slate-800">${escapeHtml(item.nik)} / ${escapeHtml(item.no_kk)}</span>
                     </div>
                     <div class="col-span-2">
                         <span class="text-[11px] text-slate-400 block">Alamat & Kontak</span>
-                        <span class="text-slate-800">${item.alamat}, ${item.rt_rw}, ${item.desa} (HP: ${item.no_hp})</span>
+                        <span class="text-slate-800">${escapeHtml(item.alamat)}, ${escapeHtml(item.rt_rw)}, ${escapeHtml(item.desa)} (HP: ${escapeHtml(item.no_hp)})</span>
                     </div>
                     <div>
                         <span class="text-[11px] text-slate-400 block">Bidang 6 SPM</span>
-                        <span class="font-bold text-navy-800">${item.bidang_spm}</span>
+                        <span class="font-bold text-navy-800">${escapeHtml(item.bidang_spm)}</span>
                     </div>
                     <div>
                         <span class="text-[11px] text-slate-400 block">Jenis Layanan</span>
-                        <span class="text-slate-800 font-medium">${item.jenis_layanan}</span>
+                        <span class="text-slate-800 font-medium">${escapeHtml(item.jenis_layanan)}</span>
                     </div>
                     <div class="col-span-2 pt-2 border-t border-slate-200/70">
                         <span class="text-[11px] text-slate-400 block">Petugas Kader Pendata</span>
-                        <span class="font-semibold text-slate-800">${item.kader_nama} (${item.kader_hp || '-'})</span>
+                        <span class="font-semibold text-slate-800">${escapeHtml(item.kader_nama)} (${escapeHtml(item.kader_hp || '-')})</span>
                     </div>
                     <div class="col-span-2 pt-2 border-t border-slate-200/70">
                         <span class="text-[11px] text-slate-400 block">Catatan Asesmen Kader</span>
-                        <p class="text-slate-700 italic mt-0.5">"${item.catatan_kader}"</p>
+                        <p class="text-slate-700 italic mt-0.5">"${escapeHtml(item.catatan_kader)}"</p>
                     </div>
                     ${item.catatan_admin ? `
                         <div class="col-span-2 pt-2 border-t border-slate-200/70">
                             <span class="text-[11px] text-blue-600 font-bold block">Tanggapan Admin</span>
-                            <p class="text-blue-900 mt-0.5">${item.catatan_admin}</p>
+                            <p class="text-blue-900 mt-0.5">${escapeHtml(item.catatan_admin)}</p>
                         </div>
                     ` : ''}
-                    ${item.foto_bukti ? `
+                    ${item.photo_url ? `
                         <div class="col-span-2 pt-2 border-t border-slate-200/70 no-print">
                             <span class="text-[11px] text-slate-400 block mb-1.5">Lampiran Foto Bukti Lapangan</span>
-                            <img src="${item.foto_bukti}" alt="Foto Bukti" class="w-full max-h-64 object-contain rounded-xl border border-slate-200 bg-white">
+                            <img src="${item.photo_url}" alt="Foto Bukti" class="w-full max-h-64 object-contain rounded-xl border border-slate-200 bg-white">
                         </div>
                     ` : ''}
                 </div>
@@ -1818,16 +1893,16 @@
          * ADMIN DASHBOARD, VERIFICATION & EXCEL EXPORT
          */
         function renderAdminDashboard() {
-            const submissions = getDB(DB_KEYS.SUBMISSIONS);
-            const users = getDB(DB_KEYS.USERS);
-            const logs = getDB(DB_KEYS.LOGS);
+            const submissions = cachedSubmissions;
+            const users = cachedProfiles;
+            const logs = cachedLogs;
 
             const total = submissions.length;
             const pending = submissions.filter(s => s.status === 'Menunggu Verifikasi' || s.status === 'Diproses').length;
             const approved = submissions.filter(s => s.status === 'Disetujui').length;
             const rejected = submissions.filter(s => s.status === 'Ditolak').length;
-            const activeKaders = users.filter(u => u.role === 'kader' && u.active).length;
-            const pendingUsers = users.filter(u => !u.active && u.pending_approval);
+            const activeKaders = users.filter(u => u.role === 'kader' && u.is_active).length;
+            const pendingUsers = users.filter(u => !u.is_active);
             const pendingKaderCount = pendingUsers.filter(u => u.role === 'kader').length;
             const pendingAdminCount = pendingUsers.filter(u => u.role === 'admin').length;
 
@@ -1851,7 +1926,7 @@
                 const parts = [];
                 if (pendingAdminCount > 0) parts.push(`${pendingAdminCount} Calon Admin`);
                 if (pendingKaderCount > 0) parts.push(`${pendingKaderCount} Calon Kader`);
-                pendingBannerText.textContent = `Terdapat ${parts.join(' dan ')} yang baru mendaftar dan menunggu persetujuan/aktivasi akun.`;
+                pendingBannerText.textContent = `Terdapat ${parts.join(' dan ')} yang berstatus nonaktif / menunggu persetujuan aktivasi akun.`;
                 pendingBanner.classList.remove('hidden');
             } else {
                 pendingBanner.classList.add('hidden');
@@ -1889,31 +1964,39 @@
             }).join('');
 
             const logContainer = document.getElementById('activity-log-list');
-            logContainer.innerHTML = logs.map(log => `
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-                    <div class="font-bold text-slate-800">${log.actor}</div>
-                    <p class="text-slate-600 mt-0.5 leading-snug">${log.action}</p>
-                    <span class="text-[10px] text-slate-400 mt-1 block">${log.time}</span>
-                </div>
-            `).join('');
+            if (logs.length === 0) {
+                logContainer.innerHTML = '<div class="text-xs text-slate-400 italic py-4 text-center">Belum ada riwayat aktivitas.</div>';
+            } else {
+                logContainer.innerHTML = logs.map(log => {
+                    const timeStr = new Date(log.created_at).toLocaleString('id-ID', {
+                        day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+                    });
+                    return `
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                            <div class="font-bold text-slate-800">${escapeHtml(log.actor)}</div>
+                            <p class="text-slate-600 mt-0.5 leading-snug">${escapeHtml(log.action)}</p>
+                            <span class="text-[10px] text-slate-400 mt-1 block">${timeStr} WIB</span>
+                        </div>
+                    `;
+                }).join('');
+            }
 
             lucide.createIcons();
         }
 
         function getFilteredAdminSubmissions() {
-            const submissions = getDB(DB_KEYS.SUBMISSIONS);
             const q = document.getElementById('admin-filter-search').value.toLowerCase();
             const fBidang = document.getElementById('admin-filter-bidang').value;
             const fStatus = document.getElementById('admin-filter-status').value;
             const fUrgensi = document.getElementById('admin-filter-urgensi').value;
 
-            return submissions.filter(item => {
+            return cachedSubmissions.filter(item => {
                 const matchSearch = !q ||
                     item.nama_pemohon.toLowerCase().includes(q) ||
                     item.nik.includes(q) ||
                     item.kader_nama.toLowerCase().includes(q) ||
                     (item.kader_hp && item.kader_hp.includes(q)) ||
-                    item.id.toLowerCase().includes(q);
+                    item.kode_registrasi.toLowerCase().includes(q);
                 const matchBidang = !fBidang || item.bidang_spm === fBidang;
                 const matchStatus = !fStatus || item.status === fStatus;
                 const matchUrgensi = !fUrgensi || item.urgensi === fUrgensi;
@@ -1943,36 +2026,36 @@
                 return `
                     <tr class="hover:bg-slate-50/90 transition align-top">
                         <td class="py-3.5 px-4 whitespace-nowrap">
-                            <span class="font-mono text-xs font-bold text-slate-800 block">${item.id}</span>
+                            <span class="font-mono text-xs font-bold text-slate-800 block">${escapeHtml(item.kode_registrasi)}</span>
                             <span class="text-[11px] text-slate-400">${dateStr}</span>
                         </td>
                         <td class="py-3.5 px-4">
-                            <div class="font-bold text-slate-900">${item.nama_pemohon}</div>
-                            <div class="text-[11px] font-mono text-slate-500">NIK: ${item.nik}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">${item.rt_rw}, ${item.desa}</div>
+                            <div class="font-bold text-slate-900">${escapeHtml(item.nama_pemohon)}</div>
+                            <div class="text-[11px] font-mono text-slate-500">NIK: ${escapeHtml(item.nik)}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(item.rt_rw)}, ${escapeHtml(item.desa)}</div>
                         </td>
                         <td class="py-3.5 px-4 max-w-xs">
                             <div class="flex items-center gap-1.5 mb-1">
-                                <span class="font-bold text-xs text-navy-900">${item.bidang_spm}</span>
+                                <span class="font-bold text-xs text-navy-900">${escapeHtml(item.bidang_spm)}</span>
                                 ${getUrgensiBadgeHTML(item.urgensi)}
                             </div>
-                            <div class="text-xs text-slate-600 line-clamp-2">${item.jenis_layanan}</div>
+                            <div class="text-xs text-slate-600 line-clamp-2">${escapeHtml(item.jenis_layanan)}</div>
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
-                            ${item.foto_bukti ? `
+                            ${item.photo_url ? `
                                 <button onclick="openVerifyModal('${item.id}')" title="Klik untuk perbesar foto" class="group relative inline-block">
-                                    <img src="${item.foto_bukti}" alt="Bukti" class="w-12 h-12 rounded-xl object-cover border border-slate-200 group-hover:ring-2 group-hover:ring-navy-700 transition">
+                                    <img src="${item.photo_url}" alt="Bukti" class="w-12 h-12 rounded-xl object-cover border border-slate-200 group-hover:ring-2 group-hover:ring-navy-700 transition">
                                 </button>
                             ` : '<span class="text-[11px] text-slate-400 italic">Tanpa foto</span>'}
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
-                            <div class="text-xs font-semibold text-slate-800">${item.kader_nama}</div>
+                            <div class="text-xs font-semibold text-slate-800">${escapeHtml(item.kader_nama)}</div>
                             ${waDigits ? `
                                 <a href="https://wa.me/${waDigits}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 hover:underline mt-0.5">
                                     <i data-lucide="phone" class="w-3 h-3"></i>
-                                    <span>${item.kader_hp}</span>
+                                    <span>${escapeHtml(item.kader_hp)}</span>
                                 </a>
-                            ` : `<span class="text-[11px] text-slate-400">${item.kader_hp || '-'}</span>`}
+                            ` : `<span class="text-[11px] text-slate-400">${escapeHtml(item.kader_hp || '-')}</span>`}
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             ${getStatusBadgeHTML(item.status)}
@@ -1995,8 +2078,7 @@
         }
 
         function openVerifyModal(id) {
-            const submissions = getDB(DB_KEYS.SUBMISSIONS);
-            const item = submissions.find(s => s.id === id);
+            const item = cachedSubmissions.find(s => s.id === id);
             if (!item) return;
 
             document.getElementById('verify-id').value = item.id;
@@ -2009,52 +2091,52 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
                     <div>
                         <span class="text-[11px] text-slate-400 block">Kode Registrasi</span>
-                        <span class="font-mono font-bold text-slate-900">${item.id}</span>
+                        <span class="font-mono font-bold text-slate-900">${escapeHtml(item.kode_registrasi)}</span>
                     </div>
                     <div>
                         <span class="text-[11px] text-slate-400 block">Petugas Kader Pendata</span>
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-semibold text-slate-800">${item.kader_nama}</span>
+                            <span class="font-semibold text-slate-800">${escapeHtml(item.kader_nama)}</span>
                             ${waDigits ? `
                                 <a href="https://wa.me/${waDigits}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold text-[11px] hover:bg-emerald-200 transition">
                                     <i data-lucide="message-circle" class="w-3 h-3"></i>
-                                    <span>Hubungi Kader (${item.kader_hp})</span>
+                                    <span>Hubungi Kader (${escapeHtml(item.kader_hp)})</span>
                                 </a>
                             ` : ''}
                         </div>
                     </div>
                     <div>
                         <span class="text-[11px] text-slate-400 block">Nama Pemohon</span>
-                        <span class="font-bold text-slate-900">${item.nama_pemohon}</span>
+                        <span class="font-bold text-slate-900">${escapeHtml(item.nama_pemohon)}</span>
                     </div>
                     <div>
                         <span class="text-[11px] text-slate-400 block">NIK / No. KK</span>
-                        <span class="font-mono text-slate-800">${item.nik} / ${item.no_kk}</span>
+                        <span class="font-mono text-slate-800">${escapeHtml(item.nik)} / ${escapeHtml(item.no_kk)}</span>
                     </div>
                     <div class="sm:col-span-2">
                         <span class="text-[11px] text-slate-400 block">Alamat Domisili & Kontak Pemohon</span>
-                        <span class="text-slate-800">${item.alamat}, ${item.rt_rw}, ${item.desa} (HP: ${item.no_hp})</span>
+                        <span class="text-slate-800">${escapeHtml(item.alamat)}, ${escapeHtml(item.rt_rw)}, ${escapeHtml(item.desa)} (HP: ${escapeHtml(item.no_hp)})</span>
                     </div>
                     <div>
                         <span class="text-[11px] text-slate-400 block">Bidang 6 SPM</span>
-                        <span class="font-bold text-navy-800">${item.bidang_spm}</span>
+                        <span class="font-bold text-navy-800">${escapeHtml(item.bidang_spm)}</span>
                     </div>
                     <div>
                         <span class="text-[11px] text-slate-400 block">Jenis Layanan & Urgensi</span>
-                        <span class="text-slate-800 font-medium">${item.jenis_layanan} (${item.urgensi})</span>
+                        <span class="text-slate-800 font-medium">${escapeHtml(item.jenis_layanan)} (${escapeHtml(item.urgensi)})</span>
                     </div>
                     <div class="sm:col-span-2 pt-2 border-t border-slate-200/70">
                         <span class="text-[11px] text-slate-400 block">Catatan Asesmen Lapangan Kader</span>
-                        <p class="text-slate-700 italic mt-0.5">"${item.catatan_kader}"</p>
+                        <p class="text-slate-700 italic mt-0.5">"${escapeHtml(item.catatan_kader)}"</p>
                     </div>
                     <div class="sm:col-span-2 pt-2 border-t border-slate-200/70">
                         <span class="text-[11px] text-slate-400 block mb-1.5">Lampiran Foto Bukti Lapangan</span>
-                        ${item.foto_bukti ? `
+                        ${item.photo_url ? `
                             <div class="space-y-2">
-                                <img src="${item.foto_bukti}" alt="Foto Bukti Lapangan" class="w-full max-h-80 object-contain rounded-xl border border-slate-200 bg-white">
-                                <a href="${item.foto_bukti}" download="Bukti_6SPM_${item.id}_${item.nama_pemohon.replace(/\s+/g, '_')}.jpg" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 transition">
-                                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                    <span>Unduh Foto Bukti (.jpg)</span>
+                                <img src="${item.photo_url}" alt="Foto Bukti Lapangan" class="w-full max-h-80 object-contain rounded-xl border border-slate-200 bg-white">
+                                <a href="${item.photo_url}" target="_blank" rel="noopener" download="Bukti_6SPM_${item.kode_registrasi}.jpg" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 transition">
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                    <span>Buka / Unduh Foto Bukti</span>
                                 </a>
                             </div>
                         ` : '<span class="text-xs text-slate-400 italic">Kader tidak melampirkan foto pada permohonan ini.</span>'}
@@ -2074,41 +2156,53 @@
             modal.classList.remove('flex');
         }
 
-        function submitAdminVerification(e) {
+        async function submitAdminVerification(e) {
             e.preventDefault();
-            const admin = getCurrentUser();
+            const admin = currentUserProfile;
+            if (!admin || !supabaseClient) return;
+
             const id = document.getElementById('verify-id').value;
             const newStatus = document.getElementById('verify-status').value;
             const adminNote = document.getElementById('verify-admin-note').value.trim();
 
-            const submissions = getDB(DB_KEYS.SUBMISSIONS);
-            const idx = submissions.findIndex(s => s.id === id);
-            if (idx === -1) return;
+            const target = cachedSubmissions.find(s => s.id === id);
+            if (!target) return;
 
-            submissions[idx].status = newStatus;
-            submissions[idx].catatan_admin = adminNote;
-            setDB(DB_KEYS.SUBMISSIONS, submissions);
+            const { error } = await supabaseClient
+                .from('permohonan_spm')
+                .update({ status: newStatus, catatan_admin: adminNote })
+                .eq('id', id);
 
-            addAuditLog(`${admin.name} (Admin)`, `Memperbarui status ${id} (${submissions[idx].nama_pemohon}) menjadi "${newStatus}"`);
+            if (error) {
+                showToast(`Gagal memperbarui verifikasi: ${error.message}`, 'error');
+                return;
+            }
+
+            await addAuditLog(`${admin.full_name} (Admin)`, `Memperbarui status ${target.kode_registrasi} (${target.nama_pemohon}) menjadi "${newStatus}"`);
             closeVerifyModal();
-            renderAdminSubmissions();
-            showToast(`Status permohonan ${id} berhasil diperbarui.`, 'success');
+            await fetchSubmissions();
+            showToast(`Status permohonan ${target.kode_registrasi} berhasil diperbarui.`, 'success');
         }
 
         function deleteSubmission(id) {
-            const admin = getCurrentUser();
+            const admin = currentUserProfile;
+            const target = cachedSubmissions.find(s => s.id === id);
+            if (!target || !supabaseClient) return;
+
             showConfirm(
                 'Hapus Data Pemohon?',
-                'Data permohonan yang dihapus tidak dapat dikembalikan lagi.',
-                () => {
-                    let submissions = getDB(DB_KEYS.SUBMISSIONS);
-                    const target = submissions.find(s => s.id === id);
-                    submissions = submissions.filter(s => s.id !== id);
-                    setDB(DB_KEYS.SUBMISSIONS, submissions);
-                    if (target) {
-                        addAuditLog(`${admin.name} (Admin)`, `Menghapus data permohonan ${id} a.n. ${target.nama_pemohon}`);
+                `Data permohonan ${target.kode_registrasi} a.n. ${target.nama_pemohon} yang dihapus tidak dapat dikembalikan lagi.`,
+                async () => {
+                    if (target.photo_path) {
+                        await supabaseClient.storage.from(STORAGE_BUCKET).remove([target.photo_path]);
                     }
-                    renderAdminSubmissions();
+                    const { error } = await supabaseClient.from('permohonan_spm').delete().eq('id', id);
+                    if (error) {
+                        showToast(`Gagal menghapus data: ${error.message}`, 'error');
+                        return;
+                    }
+                    await addAuditLog(`${admin.full_name} (Admin)`, `Menghapus data permohonan ${target.kode_registrasi} a.n. ${target.nama_pemohon}`);
+                    await fetchSubmissions();
                     showToast('Data permohonan berhasil dihapus.', 'info');
                 }
             );
@@ -2123,16 +2217,16 @@
                 return;
             }
 
-            const settings = getSettings();
-            const dataset = useFilteredOnly ? getFilteredAdminSubmissions() : getDB(DB_KEYS.SUBMISSIONS);
+            const settings = cachedSettings;
+            const dataset = useFilteredOnly ? getFilteredAdminSubmissions() : cachedSubmissions;
 
             if (dataset.length === 0) {
                 showToast('Tidak ada data pemohon untuk diekspor ke Excel.', 'error');
                 return;
             }
 
-            const agencyName = (settings.agency_name || 'KELURAHAN / DESA').toUpperCase();
-            const fiscalYear = settings.fiscal_year || 'TA 2026';
+            const agencyName = (settings.agency_name || 'DESA CIWARENG').toUpperCase();
+            const fiscalYear = settings.fiscal_year || 'TA 2027';
             const printedDate = new Date().toLocaleDateString('id-ID', {
                 day: '2-digit',
                 month: 'long',
@@ -2177,7 +2271,7 @@
                 });
                 sheetRows.push([
                     index + 1,
-                    item.id,
+                    item.kode_registrasi,
                     dateFormatted,
                     item.nama_pemohon,
                     String(item.nik),
@@ -2190,7 +2284,7 @@
                     item.jenis_layanan,
                     item.urgensi,
                     item.status,
-                    item.foto_bukti ? 'Ada Foto Bukti' : 'Tidak Ada',
+                    item.photo_url ? 'Ada Foto Bukti' : 'Tidak Ada',
                     item.kader_nama,
                     item.kader_hp || '-',
                     item.catatan_kader || '-',
@@ -2236,87 +2330,72 @@
             const filename = `Laporan_6_SPM_${fileSuffix}_${dateSlug}.xlsx`;
 
             XLSX.writeFile(workbook, filename);
-            const admin = getCurrentUser();
+            const admin = currentUserProfile;
             if (admin) {
-                addAuditLog(`${admin.name} (Admin)`, `Mengunduh laporan Excel (${filename})`);
+                addAuditLog(`${admin.full_name} (Admin)`, `Mengunduh laporan Excel (${filename})`);
             }
             showToast(`File Excel "${filename}" berhasil diunduh!`, 'success');
         }
 
         /**
-         * ADMIN USER MANAGEMENT (LIHAT/SALIN PASSWORD, RESET PASSWORD, AKTIVASI)
+         * ADMIN USER MANAGEMENT (SUPABASE PROFILES & PASSWORD RESET)
          */
-        const visiblePasswords = new Set();
-
-        function togglePasswordVisibility(userId) {
-            if (visiblePasswords.has(userId)) {
-                visiblePasswords.delete(userId);
-            } else {
-                visiblePasswords.add(userId);
-            }
-            renderAdminUsers();
-        }
-
         function renderAdminUsers() {
-            const users = getDB(DB_KEYS.USERS);
-            const submissions = getDB(DB_KEYS.SUBMISSIONS);
-            const currentAdmin = getCurrentUser();
+            const users = cachedProfiles;
+            const submissions = cachedSubmissions;
+            const currentAdmin = currentUserProfile;
             const tbody = document.getElementById('admin-users-tbody');
+
+            if (users.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-10 text-center text-slate-400 text-sm">Belum ada data akun petugas atau kader.</td>
+                    </tr>
+                `;
+                return;
+            }
 
             tbody.innerHTML = users.map(u => {
                 const countInput = submissions.filter(s => s.kader_id === u.id).length;
                 const isAdmin = u.role === 'admin';
-                const waDigits = formatPhoneToWA(u.no_hp);
-                const isShown = visiblePasswords.has(u.id);
+                const waDigits = formatPhoneToWA(u.phone);
                 const isSelf = currentAdmin && currentAdmin.id === u.id;
 
-                let statusHtml = '';
-                if (u.active) {
-                    statusHtml = '<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Aktif</span>';
-                } else if (u.pending_approval) {
-                    statusHtml = '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Menunggu Aktivasi</span>';
-                } else {
-                    statusHtml = '<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Nonaktif</span>';
-                }
+                const statusHtml = u.is_active
+                    ? '<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Aktif</span>'
+                    : '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Menunggu / Nonaktif</span>';
 
                 return `
                     <tr class="hover:bg-slate-50/90 transition">
                         <td class="py-3.5 px-4">
-                            <div class="font-bold text-slate-900">${u.name}</div>
+                            <div class="font-bold text-slate-900">${escapeHtml(u.full_name)}</div>
                             ${!isAdmin ? `<span class="text-[11px] text-slate-400">Total input: ${countInput} pemohon</span>` : '<span class="text-[11px] text-navy-600 font-medium">Administrator Sistem</span>'}
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             ${waDigits ? `
                                 <a href="https://wa.me/${waDigits}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline">
                                     <i data-lucide="phone" class="w-3.5 h-3.5"></i>
-                                    <span>${u.no_hp}</span>
+                                    <span>${escapeHtml(u.phone)}</span>
                                 </a>
-                            ` : `<span class="text-xs text-slate-400">${u.no_hp || '-'}</span>`}
+                            ` : `<span class="text-xs text-slate-400">${escapeHtml(u.phone || '-')}</span>`}
                         </td>
-                        <td class="py-3.5 px-4 text-xs font-mono text-slate-600 whitespace-nowrap">${u.email}</td>
+                        <td class="py-3.5 px-4 text-xs font-mono text-slate-600 whitespace-nowrap">${escapeHtml(u.email)}</td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200/80">
-                                <span class="font-mono text-xs font-semibold text-slate-800 select-all">
-                                    ${isShown ? escapeHtml(u.password) : '••••••••'}
-                                </span>
-                                <button type="button" onclick="togglePasswordVisibility('${u.id}')" title="${isShown ? 'Sembunyikan Password' : 'Lihat Password'}" class="p-1 rounded-md hover:bg-slate-200 text-slate-600 transition">
-                                    <i data-lucide="${isShown ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
-                                </button>
-                                <button type="button" onclick="copyTextToClipboard('${escapeJsStr(u.password)}', 'Password ${escapeJsStr(u.name)}')" title="Salin Password" class="p-1 rounded-md hover:bg-slate-200 text-slate-600 transition">
-                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                </button>
-                            </div>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200/80 text-[11px] font-semibold text-slate-600">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                <span>Terenkripsi (Supabase Auth)</span>
+                            </span>
                         </td>
                         <td class="py-3.5 px-4">
                             <div class="mb-1 flex flex-wrap items-center gap-1.5">
                                 ${isAdmin
                                     ? '<span class="px-2 py-0.5 rounded-md bg-navy-100 text-navy-900 text-[11px] font-bold">Admin Pengelola</span>'
                                     : '<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[11px] font-bold">Kader Posyandu</span>'}
-                                ${(!u.active && u.pending_approval)
+                                ${!u.is_active
                                     ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-extrabold uppercase tracking-wide">${isAdmin ? 'Calon Admin' : 'Calon Kader'}</span>`
                                     : ''}
                             </div>
-                            <div class="text-xs text-slate-500">${u.area}</div>
+                            <div class="text-xs text-slate-500">${escapeHtml(u.wilayah_atau_jabatan)}</div>
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             ${statusHtml}
@@ -2328,8 +2407,8 @@
                                     <span>Reset Password</span>
                                 </button>
                                 ${isSelf ? '' : `
-                                    <button type="button" onclick="toggleUserActive('${u.id}')" class="px-2.5 py-1.5 rounded-lg ${!u.active ? 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold' : 'border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold'} text-xs transition">
-                                        ${!u.active ? (u.pending_approval ? 'Setujui & Aktifkan' : 'Aktifkan') : 'Nonaktifkan'}
+                                    <button type="button" onclick="toggleUserActive('${u.id}')" class="px-2.5 py-1.5 rounded-lg ${!u.is_active ? 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold' : 'border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold'} text-xs transition">
+                                        ${!u.is_active ? 'Setujui & Aktifkan' : 'Nonaktifkan'}
                                     </button>
                                     <button type="button" onclick="deleteUserAccount('${u.id}')" title="Hapus Akun ${isAdmin ? 'Admin' : 'Kader'}" class="p-1.5 rounded-lg border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-600 transition">
                                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -2356,51 +2435,61 @@
             modal.classList.remove('flex');
         }
 
-        function handleAddUser(e) {
+        async function handleAddUser(e) {
             e.preventDefault();
-            const admin = getCurrentUser();
+            const admin = currentUserProfile;
+            if (!admin || !supabaseClient) return;
+
+            const cfg = getSupabaseConfig();
             const role = document.getElementById('new-user-role').value;
-            const name = document.getElementById('new-user-name').value.trim();
-            const no_hp = document.getElementById('new-user-hp').value.trim();
-            const area = document.getElementById('new-user-area').value.trim();
+            const full_name = document.getElementById('new-user-name').value.trim();
+            const phone = document.getElementById('new-user-hp').value.trim();
+            const wilayah_atau_jabatan = document.getElementById('new-user-area').value.trim();
             const email = document.getElementById('new-user-email').value.trim().toLowerCase();
             const password = document.getElementById('new-user-password').value;
 
-            const users = getDB(DB_KEYS.USERS);
-            if (users.some(u => u.email.toLowerCase() === email)) {
-                showToast('Email sudah terdaftar di sistem.', 'error');
+            // Gunakan klien sekunder tanpa persistSession agar sesi Admin tidak tertimpa
+            const tempClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
+                auth: { persistSession: false, autoRefreshToken: false }
+            });
+
+            const { data, error } = await tempClient.auth.signUp({
+                email,
+                password,
+                options: { data: { full_name, phone, role, wilayah_atau_jabatan } }
+            });
+
+            if (error || !data?.user) {
+                showToast(error?.message || 'Gagal membuat akun baru.', 'error');
                 return;
             }
 
-            users.push({
-                id: `usr-${role}-${Date.now()}`,
-                name,
-                no_hp,
+            await supabaseClient.from('profiles').upsert([{
+                id: data.user.id,
                 email,
-                password,
+                full_name,
+                phone,
                 role,
-                area,
-                active: true,
-                pending_approval: false
-            });
-            setDB(DB_KEYS.USERS, users);
+                wilayah_atau_jabatan,
+                is_active: true
+            }]);
 
             const roleLabel = role === 'admin' ? 'Admin' : 'Kader';
-            addAuditLog(`${admin.name} (Admin)`, `Menambahkan akun ${roleLabel} baru: ${name} (${area})`);
+            await addAuditLog(`${admin.full_name} (Admin)`, `Menambahkan akun ${roleLabel} baru: ${full_name} (${wilayah_atau_jabatan})`);
             e.target.reset();
             document.getElementById('new-user-password').value = 'kader123';
             closeAddUserModal();
-            renderAdminUsers();
-            showToast(`Akun ${roleLabel} ${name} berhasil dibuat!`, 'success');
+            await fetchProfiles();
+            showToast(`Akun ${roleLabel} ${full_name} berhasil dibuat dan diaktifkan!`, 'success');
         }
 
         function openResetPasswordModal(userId) {
-            const users = getDB(DB_KEYS.USERS);
-            const target = users.find(u => u.id === userId);
+            const target = cachedProfiles.find(u => u.id === userId);
             if (!target) return;
 
             document.getElementById('reset-pwd-user-id').value = target.id;
-            document.getElementById('reset-pwd-user-name').textContent = target.name;
+            document.getElementById('reset-pwd-user-email').value = target.email;
+            document.getElementById('reset-pwd-user-name').textContent = target.full_name;
             document.getElementById('reset-pwd-user-meta').textContent = `${target.email} (${target.role.toUpperCase()})`;
             document.getElementById('reset-pwd-new-value').value = '';
 
@@ -2423,58 +2512,72 @@
             document.getElementById('reset-pwd-new-value').value = `${word}${digits}`;
         }
 
-        function handleResetPasswordSubmit(e) {
+        async function handleResetPasswordSubmit(e) {
             e.preventDefault();
-            const admin = getCurrentUser();
-            const userId = document.getElementById('reset-pwd-user-id').value;
-            const newPassword = document.getElementById('reset-pwd-new-value').value.trim();
+            const admin = currentUserProfile;
+            if (!admin || !supabaseClient) return;
 
-            if (newPassword.length < 6) {
+            const userId = document.getElementById('reset-pwd-user-id').value;
+            const userEmail = document.getElementById('reset-pwd-user-email').value;
+            const newPassword = document.getElementById('reset-pwd-new-value').value.trim();
+            const target = cachedProfiles.find(u => u.id === userId);
+
+            if (newPassword && newPassword.length < 6) {
                 showToast('Kata sandi baru minimal 6 karakter.', 'error');
                 return;
             }
 
-            const users = getDB(DB_KEYS.USERS);
-            const idx = users.findIndex(u => u.id === userId);
-            if (idx === -1) return;
-
-            users[idx].password = newPassword;
-            setDB(DB_KEYS.USERS, users);
-
-            if (admin && admin.id === userId) {
-                sessionStorage.setItem(DB_KEYS.SESSION, JSON.stringify(users[idx]));
+            if (newPassword) {
+                const { error: fnError } = await supabaseClient.functions.invoke('admin-reset-password', {
+                    body: { user_id: userId, new_password: newPassword }
+                });
+                if (!fnError) {
+                    await addAuditLog(`${admin.full_name} (Admin)`, `Mereset password langsung untuk ${target?.full_name || userEmail}`);
+                    closeResetPasswordModal();
+                    showToast(`Password akun ${target?.full_name || userEmail} berhasil diperbarui!`, 'success');
+                    return;
+                }
             }
 
-            visiblePasswords.add(userId);
-            addAuditLog(`${admin.name} (Admin)`, `Mereset password login akun ${users[idx].name} (${users[idx].role.toUpperCase()})`);
+            const { error: mailError } = await supabaseClient.auth.resetPasswordForEmail(userEmail, {
+                redirectTo: window.location.origin
+            });
+            if (mailError) {
+                showToast(`Gagal memproses reset password: ${mailError.message}`, 'error');
+                return;
+            }
+
+            await addAuditLog(`${admin.full_name} (Admin)`, `Mengirim tautan reset password ke ${userEmail}`);
             closeResetPasswordModal();
-            renderAdminUsers();
-            showToast(`Password akun ${users[idx].name} berhasil direset!`, 'success');
+            showToast(`Email tautan reset password telah dikirim ke ${userEmail}!`, 'success');
         }
 
-        function toggleUserActive(userId) {
-            const admin = getCurrentUser();
-            const users = getDB(DB_KEYS.USERS);
-            const idx = users.findIndex(u => u.id === userId);
-            if (idx === -1) return;
+        async function toggleUserActive(userId) {
+            const admin = currentUserProfile;
+            const target = cachedProfiles.find(u => u.id === userId);
+            if (!admin || !target || !supabaseClient) return;
 
-            users[idx].active = !users[idx].active;
-            if (users[idx].active) {
-                users[idx].pending_approval = false;
+            const nextActive = !target.is_active;
+            const { error } = await supabaseClient
+                .from('profiles')
+                .update({ is_active: nextActive })
+                .eq('id', userId);
+
+            if (error) {
+                showToast(`Gagal memperbarui status akun: ${error.message}`, 'error');
+                return;
             }
-            setDB(DB_KEYS.USERS, users);
 
-            const statusStr = users[idx].active ? 'mengaktifkan' : 'menonaktifkan';
-            addAuditLog(`${admin.name} (Admin)`, `${statusStr} akun ${users[idx].role} ${users[idx].name}`);
-            renderAdminUsers();
-            showToast(`Status akun ${users[idx].name} diperbarui.`, 'info');
+            const statusStr = nextActive ? 'mengaktifkan' : 'menonaktifkan';
+            await addAuditLog(`${admin.full_name} (Admin)`, `${statusStr} akun ${target.role} ${target.full_name}`);
+            await fetchProfiles();
+            showToast(`Status akun ${target.full_name} diperbarui.`, 'info');
         }
 
         function deleteUserAccount(userId) {
-            const admin = getCurrentUser();
-            const users = getDB(DB_KEYS.USERS);
-            const target = users.find(u => u.id === userId);
-            if (!target) return;
+            const admin = currentUserProfile;
+            const target = cachedProfiles.find(u => u.id === userId);
+            if (!target || !supabaseClient) return;
 
             if (admin && admin.id === userId) {
                 showToast('Anda tidak dapat menghapus akun Anda sendiri yang sedang aktif.', 'error');
@@ -2484,53 +2587,52 @@
             const roleLabel = target.role === 'admin' ? 'Admin' : 'Kader';
             showConfirm(
                 `Hapus Akun ${roleLabel}?`,
-                `Akun ${roleLabel} "${target.name}" (${target.email}) akan dihapus permanen dari sistem. Riwayat data pemohon yang sudah diinput tetap tersimpan.`,
-                () => {
-                    const updatedUsers = users.filter(u => u.id !== userId);
-                    setDB(DB_KEYS.USERS, updatedUsers);
-                    visiblePasswords.delete(userId);
-                    addAuditLog(`${admin.name} (Admin)`, `Menghapus akun ${roleLabel} ${target.name} (${target.email})`);
-                    renderAdminUsers();
-                    showToast(`Akun ${roleLabel} ${target.name} berhasil dihapus.`, 'info');
+                `Profil ${roleLabel} "${target.full_name}" (${target.email}) akan dihapus dari daftar aktif sistem.`,
+                async () => {
+                    const { error } = await supabaseClient.from('profiles').delete().eq('id', userId);
+                    if (error) {
+                        showToast(`Gagal menghapus akun: ${error.message}`, 'error');
+                        return;
+                    }
+                    await addAuditLog(`${admin.full_name} (Admin)`, `Menghapus akun ${roleLabel} ${target.full_name} (${target.email})`);
+                    await fetchProfiles();
+                    showToast(`Akun ${roleLabel} ${target.full_name} berhasil dihapus.`, 'info');
                 }
             );
         }
 
         function loadAdminSettingsForm() {
-            const settings = getSettings();
+            const settings = cachedSettings;
             document.getElementById('set-agency').value = settings.agency_name || '';
             document.getElementById('set-year').value = settings.fiscal_year || '';
             document.getElementById('set-title').value = settings.portal_title || '';
             document.getElementById('set-announcement').value = settings.announcement || '';
         }
 
-        function saveAdminSettings(e) {
+        async function saveAdminSettings(e) {
             e.preventDefault();
-            const admin = getCurrentUser();
+            const admin = currentUserProfile;
+            if (!admin || !supabaseClient) return;
+
             const updated = {
+                id: 1,
                 agency_name: document.getElementById('set-agency').value.trim(),
                 fiscal_year: document.getElementById('set-year').value.trim(),
                 portal_title: document.getElementById('set-title').value.trim(),
-                announcement: document.getElementById('set-announcement').value.trim()
+                announcement: document.getElementById('set-announcement').value.trim(),
+                updated_at: new Date().toISOString()
             };
-            localStorage.setItem(DB_KEYS.SETTINGS, JSON.stringify(updated));
-            applyBrandingSettings();
-            addAuditLog(`${admin.name} (Admin)`, `Memperbarui konfigurasi portal & pengumuman web`);
-            showToast('Pengaturan sistem berhasil disimpan!', 'success');
-        }
 
-        function resetDemoDatabase() {
-            showConfirm(
-                'Reset Seluruh Data Demo?',
-                'Semua data input baru dan akun tambahan akan dihapus dan dikembalikan ke data contoh awal.',
-                () => {
-                    Object.values(DB_KEYS).forEach(k => localStorage.removeItem(k));
-                    sessionStorage.removeItem(DB_KEYS.SESSION);
-                    initDatabase();
-                    handleLogout();
-                    showToast('Database berhasil dikembalikan ke pengaturan awal.', 'info');
-                }
-            );
+            const { error } = await supabaseClient.from('site_settings').upsert([updated]);
+            if (error) {
+                showToast(`Gagal menyimpan pengaturan: ${error.message}`, 'error');
+                return;
+            }
+
+            cachedSettings = updated;
+            applyBrandingSettings();
+            await addAuditLog(`${admin.full_name} (Admin)`, `Memperbarui konfigurasi portal & pengumuman web`);
+            showToast('Pengaturan sistem berhasil disimpan!', 'success');
         }
 
         /**
@@ -2649,10 +2751,17 @@
         /**
          * BOOTSTRAP APLIKASI SAAT HALAMAN DIMUAT
          */
-        window.addEventListener('DOMContentLoaded', () => {
-            initDatabase();
-            renderAppWorkspace();
+        window.addEventListener('DOMContentLoaded', async () => {
+            const ready = initSupabaseClient();
+            applyBrandingSettings();
             lucide.createIcons();
+
+            if (ready && supabaseClient) {
+                const { data } = await supabaseClient.auth.getSession();
+                if (data?.session?.user) {
+                    await loadSessionAndWorkspace(data.session.user, false);
+                }
+            }
         });
     </script>
 </body>

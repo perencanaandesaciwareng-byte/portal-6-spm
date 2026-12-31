@@ -77,73 +77,14 @@
     <!-- 1. AUTHENTICATION VIEW (LOGIN & PENDAFTARAN KADER)                    -->
     <!-- ===================================================================== -->
     <div id="auth-view" class="min-h-screen flex flex-col lg:flex-row">
-        <!-- Panel Kiri: Informasi 6 SPM Posyandu Era Baru -->
-        <div class="lg:w-5/12 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white p-8 sm:p-12 flex flex-col justify-between relative overflow-hidden">
-            <div class="absolute -top-24 -right-24 w-72 h-72 bg-purple-500/15 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-            <div class="relative z-10">
-                <div class="inline-flex items-center gap-3.5 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs mb-8">
-                    <!-- Logo 6 SPM Posyandu (Lingkaran Ungu #7B249D + 4 Figur Simetris) -->
-                    <div class="w-12 h-12 rounded-2xl bg-white p-1 flex items-center justify-center shadow-md shrink-0">
-                        <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo 6 SPM Posyandu">
-                            <circle cx="100" cy="100" r="89" fill="#FFFFFF" stroke="#7B249D" stroke-width="11"/>
-                            <circle cx="100" cy="66" r="11" fill="#F58634"/>
-                            <path d="M 68 78 C 75 70, 86 73, 100 88 C 114 73, 125 70, 132 78 C 124 91, 110 105, 100 105 C 90 105, 76 91, 68 78 Z" fill="#F58634"/>
-                            <circle cx="42" cy="68" r="11.5" fill="#3B6DF6"/>
-                            <path d="M 35 90 C 44 80, 56 84, 71 99 L 94 121 C 96 123, 93 127, 88 125 L 55 103 C 49 99, 46 105, 50 112 L 64 134 C 66 137, 62 141, 58 138 L 41 122 C 31 112, 29 97, 35 90 Z" fill="#3B6DF6"/>
-                            <circle cx="158" cy="68" r="11.5" fill="#F462B8"/>
-                            <path d="M 165 90 C 156 80, 144 84, 129 99 L 106 121 C 104 123, 107 127, 112 125 L 145 103 C 151 99, 154 105, 150 112 L 136 134 C 134 137, 138 141, 142 138 L 159 122 C 169 112, 171 97, 165 90 Z" fill="#F462B8"/>
-                            <circle cx="100" cy="135" r="11" fill="#7BC843"/>
-                            <path d="M 65 144 C 73 136, 85 140, 100 156 C 115 140, 127 136, 135 144 C 125 159, 109 175, 100 175 C 91 175, 75 159, 65 144 Z" fill="#7BC843"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 block">Posyandu Era Baru</span>
-                        <span class="text-sm font-bold text-white" id="auth-portal-title">Portal Pelayanan 6 SPM</span>
-                    </div>
-                </div>
-
-                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
-                    Pendataan & Verifikasi <span class="text-emerald-400">6 Standar Pelayanan Minimal</span>
-                </h1>
-                <p class="text-slate-300 text-sm sm:text-base mt-4 leading-relaxed">
-                    Sistem informasi terpadu untuk <strong>Kader Posyandu</strong> (pendataan pemohon & dokumentasi foto lapangan) dan <strong>Admin Pengelola</strong> (aktivasi kader, verifikasi berkas, serta ekspor laporan Excel).
-                </p>
-
-                <!-- 6 Bidang SPM Grid -->
-                <div class="grid grid-cols-2 gap-2.5 mt-8">
-                    <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2.5">
-                        <i data-lucide="graduation-cap" class="w-4 h-4 text-sky-400 shrink-0"></i>
-                        <span class="text-xs font-medium">1. Pendidikan</span>
-                    </div>
-                    <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2.5">
-                        <i data-lucide="heart-pulse" class="w-4 h-4 text-rose-400 shrink-0"></i>
-                        <span class="text-xs font-medium">2. Kesehatan</span>
-                    </div>
-                    <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2.5">
-                        <i data-lucide="hard-hat" class="w-4 h-4 text-amber-400 shrink-0"></i>
-                        <span class="text-xs font-medium">3. PU & Penataan Ruang</span>
-                    </div>
-                    <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2.5">
-                        <i data-lucide="home" class="w-4 h-4 text-indigo-400 shrink-0"></i>
-                        <span class="text-xs font-medium">4. Perumahan Rakyat</span>
-                    </div>
-                    <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2.5">
-                        <i data-lucide="siren" class="w-4 h-4 text-orange-400 shrink-0"></i>
-                        <span class="text-xs font-medium">5. Trantibumlinmas</span>
-                    </div>
-                    <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center gap-2.5">
-                        <i data-lucide="hand-heart" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-                        <span class="text-xs font-medium">6. Sosial</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="relative z-10 mt-10 pt-6 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
-                <span id="auth-agency-label">Desa Ciwareng</span>
-                <span>Permendagri No. 13 Tahun 2024</span>
-            </div>
+        <!-- Panel Kiri: Gambar Banner Full dengan Fallback Biru Tua -->
+        <div class="w-full h-[220px] lg:h-auto lg:w-5/12 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 relative overflow-hidden shrink-0">
+            <img
+                src="https://raw.githubusercontent.com/perencanaandesaciwareng-byte/portal-6-spm/main/banner.jpeg"
+                alt="Banner Portal Pelayanan 6 SPM"
+                onerror="this.style.display='none'"
+                class="w-full h-full object-cover object-top block"
+            />
         </div>
 
         <!-- Panel Kanan: Form Login / Register Kader -->
@@ -157,6 +98,39 @@
                         <span class="text-[11px] leading-relaxed block mt-0.5">
                             Buka berkas <code class="font-mono bg-amber-100 px-1 rounded">index.html</code> pada bagian <code class="font-mono bg-amber-100 px-1 rounded">&lt;head&gt;</code>, lalu isi tag <code class="font-mono bg-amber-100 px-1 rounded">&lt;meta name="supabase-anon-key"&gt;</code> dengan Anon Public Key proyek Supabase Anda.
                         </span>
+                    </div>
+                </div>
+
+                <!-- Ringkasan 6 Standar Pelayanan Minimal -->
+                <div class="mb-6">
+                    <h2 class="text-center text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-3">
+                        6 Standar Pelayanan Minimal
+                    </h2>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="bg-blue-50 border border-blue-100 rounded-xl p-2 flex flex-col items-center justify-center text-center min-h-[60px]">
+                            <i data-lucide="book-open" class="w-4 h-4 text-blue-600 mb-1 shrink-0"></i>
+                            <span class="text-[10px] font-semibold text-blue-900 leading-tight break-words">Pendidikan</span>
+                        </div>
+                        <div class="bg-pink-50 border border-pink-100 rounded-xl p-2 flex flex-col items-center justify-center text-center min-h-[60px]">
+                            <i data-lucide="heart-pulse" class="w-4 h-4 text-pink-600 mb-1 shrink-0"></i>
+                            <span class="text-[10px] font-semibold text-pink-900 leading-tight break-words">Kesehatan</span>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-100 rounded-xl p-2 flex flex-col items-center justify-center text-center min-h-[60px]">
+                            <i data-lucide="building-2" class="w-4 h-4 text-amber-600 mb-1 shrink-0"></i>
+                            <span class="text-[10px] font-semibold text-amber-900 leading-tight break-words">PU &amp; Penataan Ruang</span>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-2 flex flex-col items-center justify-center text-center min-h-[60px]">
+                            <i data-lucide="home" class="w-4 h-4 text-emerald-600 mb-1 shrink-0"></i>
+                            <span class="text-[10px] font-semibold text-emerald-900 leading-tight break-words">Perumahan Rakyat</span>
+                        </div>
+                        <div class="bg-purple-50 border border-purple-100 rounded-xl p-2 flex flex-col items-center justify-center text-center min-h-[60px]">
+                            <i data-lucide="shield" class="w-4 h-4 text-purple-600 mb-1 shrink-0"></i>
+                            <span class="text-[10px] font-semibold text-purple-900 leading-tight break-words">Trantibumlinmas</span>
+                        </div>
+                        <div class="bg-orange-50 border border-orange-100 rounded-xl p-2 flex flex-col items-center justify-center text-center min-h-[60px]">
+                            <i data-lucide="users" class="w-4 h-4 text-orange-600 mb-1 shrink-0"></i>
+                            <span class="text-[10px] font-semibold text-orange-900 leading-tight break-words">Sosial</span>
+                        </div>
                     </div>
                 </div>
 
@@ -1453,8 +1427,10 @@
          */
         function applyBrandingSettings() {
             const settings = cachedSettings;
-            document.getElementById('auth-portal-title').textContent = settings.portal_title || 'Portal Pelayanan 6 SPM';
-            document.getElementById('auth-agency-label').textContent = `${settings.agency_name || 'Desa Ciwareng'} • ${settings.fiscal_year || '2027'}`;
+            const authTitle = document.getElementById('auth-portal-title');
+            const authAgency = document.getElementById('auth-agency-label');
+            if (authTitle) authTitle.textContent = settings.portal_title || 'Portal Pelayanan 6 SPM';
+            if (authAgency) authAgency.textContent = `${settings.agency_name || 'Desa Ciwareng'} • ${settings.fiscal_year || '2027'}`;
             document.getElementById('header-portal-title').textContent = settings.portal_title || 'Portal Pelayanan 6 SPM';
             document.getElementById('header-agency-subtitle').textContent = settings.agency_name || 'Desa Ciwareng';
             document.getElementById('header-year-badge').textContent = settings.fiscal_year || 'TA 2027';
